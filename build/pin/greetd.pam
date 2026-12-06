@@ -1,0 +1,7 @@
+# nd1: the login screen shown after a reboot also accepts the PIN (sudo nd1-pin). The password keeps working.
+# To undo: delete this file (the system then falls back to /usr/lib/pam.d/greetd).
+auth     sufficient pam_exec.so expose_authtok quiet /usr/libexec/nd1-pin-check
+auth     include    base-auth
+account  include    base-account
+password include    base-password
+session  include    base-session

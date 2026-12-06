@@ -1,0 +1,11 @@
+[Unit]
+Description=Nokia 5 navigation keys and fingerprint (Goodix sensor)
+After=dbus.service systemd-logind.service
+
+[Service]
+ExecStart=/usr/lib/nokia-nd1-keys/run
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- nd1: GNOME Settings shows the fingerprint row only if this key exists (it normally comes with GDM) -->
+<schemalist>
+  <schema id="org.gnome.login-screen" path="/org/gnome/login-screen/">
+    <key name="enable-fingerprint-authentication" type="b">
+      <default>true</default>
+      <summary>Allow fingerprint authentication</summary>
+    </key>
+  </schema>
+</schemalist>

@@ -1,0 +1,18 @@
+started 19:00:03
+background received
+enrol 1 best-to-earlier -
+enrol 2 best-to-earlier 0.482
+enrol 3 best-to-earlier 0.566
+enrol 4 best-to-earlier 0.492
+enrol 5 best-to-earlier 0.522
+enrol 6 best-to-earlier 0.521
+enrol 7 best-to-earlier 0.545
+enrol 8 best-to-earlier 0.599
+test same 0.694
+test same 0.705
+test other 0.527
+test other 0.411
+test same 0.689
+test same 0.672
+test other 0.601
+test other 0.486

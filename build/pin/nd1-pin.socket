@@ -1,0 +1,12 @@
+[Unit]
+Description=Nokia 5 lock screen PIN check
+
+[Socket]
+ListenStream=/run/nd1-pin.sock
+SocketUser=user
+SocketMode=0600
+Accept=yes
+MaxConnections=4
+
+[Install]
+WantedBy=sockets.target

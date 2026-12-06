@@ -1,0 +1,11 @@
+[Unit]
+Description=Nokia 5 cameras (front S5K4H8, rear IMX258)
+After=nokia-nd1-keys.service
+
+[Service]
+Type=simple
+RemainAfterExit=yes
+ExecStart=/usr/lib/nd1-camera/load
+
+[Install]
+WantedBy=multi-user.target

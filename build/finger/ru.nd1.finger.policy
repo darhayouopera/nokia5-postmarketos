@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <action id="ru.nd1.finger.manage">
+    <description>Add or delete fingerprints</description>
+    <description xml:lang="ru">Добавление и удаление отпечатков</description>
+    <message>Authentication is required to change fingerprints</message>
+    <message xml:lang="ru">Введите PIN, чтобы изменить отпечатки</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_self_keep</allow_active>
+    </defaults>
+  </action>
+</policyconfig>

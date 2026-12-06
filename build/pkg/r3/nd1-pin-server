@@ -1,0 +1,13 @@
+#!/usr/bin/python3 -I
+"""Socket activated, one process per attempt; stdin is the connection."""
+import socket, struct, sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, '/usr/lib/nd1-pin')
+import pinstore
+c = socket.socket(fileno=0)
+c.settimeout(5)
+uid = struct.unpack('3i', c.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))[1]
+if uid in (0, 10000):
+    ok = pinstore.check(c.recv(64).split(b'\n')[0].decode('ascii', 'replace'))
+    print('PIN accepted' if ok else 'PIN not accepted', file=sys.stderr)
+    c.sendall(b'OK' if ok else b'NO')

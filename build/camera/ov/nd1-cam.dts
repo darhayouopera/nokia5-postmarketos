@@ -1,0 +1,135 @@
+/dts-v1/;
+/plugin/;
+/* Runtime test of the front camera sensor . Nothing persistent: a reboot removes it.
+ * Numeric phandles of the live tree: gcc 0x14, tlmm 0x3f, camss-mclk0 pins 0xc1, l6 0x49, l17 0xb9, l23 0xbb, l2 0x23. */
+/ {
+	fragment@0 {
+		target-path = "/";
+		__overlay__ {
+			cam_avdd: nd1-cam-front-avdd {
+				compatible = "regulator-fixed";
+				regulator-name = "cam_front_avdd";
+				regulator-min-microvolt = <2800000>;
+				regulator-max-microvolt = <2800000>;
+				gpio = <0x3f 8 0>;
+				enable-active-high;
+				vin-supply = <0xb9>;		/* l17: the stock power sequence needs it too */
+			};
+			cam_dvdd: nd1-cam-front-dvdd {
+				compatible = "regulator-fixed";
+				regulator-name = "cam_front_dvdd";
+				regulator-min-microvolt = <1200000>;
+				regulator-max-microvolt = <1200000>;
+				gpio = <0x3f 9 0>;
+				enable-active-high;
+				vin-supply = <0xbb>;
+			};
+		};
+	};
+
+	fragment@1 {
+		target-path = "/soc@0/cci@1b0c000/i2c-bus@0";
+		__overlay__ {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			camera@10 {
+				compatible = "samsung,s5k4h8";
+				reg = <0x10>;
+				clocks = <0x14 82>;
+				clock-names = "mclk";
+				assigned-clocks = <0x14 82>;
+				assigned-clock-rates = <24000000>;
+				pinctrl-names = "default";
+				pinctrl-0 = <0xc1>;
+				reset-gpios = <0x3f 36 1>;
+				avdd-supply = <&cam_avdd>;
+				dovdd-supply = <0x49>;
+				dvdd-supply = <&cam_dvdd>;
+				orientation = <0>;		/* front */
+				rotation = <270>;
+				port {
+					cam_ep: endpoint {
+						remote-endpoint = <&csiphy0_ep>;
+						data-lanes = <1 2 3 4>;
+						link-frequencies = /bits/ 64 <280000000>;
+					};
+				};
+			};
+		};
+	};
+
+	/* the camera receiver, wired like on other msm8937 boards in this kernel tree */
+	fragment@3 {
+		target-path = "/soc@0/camss@1b00000/ports";
+		__overlay__ {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			port@0 {
+				reg = <0>;
+				csiphy0_ep: endpoint {
+					clock-lanes = <7>;
+					data-lanes = <0 1 2 3>;
+					remote-endpoint = <&cam_ep>;
+				};
+			};
+			port@1 {
+				reg = <1>;
+				csiphy1_ep: endpoint {
+					clock-lanes = <7>;
+					data-lanes = <0 1 2 3>;
+					remote-endpoint = <&rear_ep>;
+				};
+			};
+		};
+	};
+
+	/* rear camera: Sony IMX258 at 0x1a on CCI master 1, MCLK2 gpio28, reset gpio40, receiver csiphy1.
+	 * l22 0xba (retuned to 2.8 V by nd1_camov first), l6 0x49, l23 0xbb, l17 0xb9, mclk2 pins 0xc3 */
+	fragment@5 {
+		target-path = "/soc@0/cci@1b0c000/i2c-bus@1";
+		__overlay__ {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			camera@1a {
+				compatible = "sony,imx258";
+				reg = <0x1a>;
+				clocks = <0x14 84>;
+				clock-names = "mclk";
+				assigned-clocks = <0x14 84>;
+				assigned-clock-rates = <24000000>;
+				pinctrl-names = "default";
+				pinctrl-0 = <0xc3>;
+				reset-gpios = <0x3f 40 1>;
+				clock-frequency = <24000000>;
+				vana-supply = <0xba>;	/* l22, 2.8 V: see nd1-l22.dts */
+				vdig-supply = <0xbb>;	/* l23 */
+				vif-supply = <0x49>;	/* l6 */
+				vaf-supply = <0xb9>;	/* l17 */
+				orientation = <1>;		/* back */
+				rotation = <90>;
+				port {
+					rear_ep: endpoint {
+						remote-endpoint = <&csiphy1_ep>;
+						data-lanes = <1 2 3 4>;
+						link-frequencies = /bits/ 64 <636000000 321000000>;
+					};
+				};
+			};
+		};
+	};
+
+	fragment@4 {
+		target-path = "/soc@0/camss@1b00000";
+		__overlay__ {
+			vdda-supply = <0x23>;		/* l2 */
+			status = "okay";
+		};
+	};
+
+	fragment@2 {
+		target-path = "/soc@0/cci@1b0c000";
+		__overlay__ {
+			status = "okay";
+		};
+	};
+};

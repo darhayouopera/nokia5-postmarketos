@@ -1,0 +1,9 @@
+#!/bin/sh
+# Full sensor service (keys + fingerprint); the plain keys service if that is not possible.
+d=/usr/lib/nokia-nd1-keys
+if [ -e /var/lib/nd1-finger/calib.npz ] && $d/sensor-load; then
+  exec /usr/bin/python3 -I -B $d/sensord.py
+fi
+echo "fingerprint not available, running the keys only"
+rm -f /run/nd1-finger/keep
+exec /usr/bin/python3 -I -B $d/gfkeys.py

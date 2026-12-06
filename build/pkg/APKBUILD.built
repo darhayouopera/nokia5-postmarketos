@@ -1,0 +1,21 @@
+# Local package: everything added by hand to make the Nokia 5 (nd1) work
+pkgname=nokia-nd1-support
+pkgver=1
+pkgrel=5
+pkgdesc="Nokia 5 (nd1): device tree, extra drivers, audio profile and settings"
+url="https://postmarketos.org"
+arch="aarch64"
+license="GPL-2.0-only"
+# the modules and the device tree are built for exactly this kernel
+depends="linux-postmarketos-qcom-msm89x7=7.1.3-r1 python3 py3-libgpiod py3-numpy py3-gobject3 polkit dbus v4l-utils"
+install="$pkgname.post-install $pkgname.post-upgrade"
+options="!check !strip !tracedeps"
+source="payload.tar"
+
+package() {
+	mkdir -p "$pkgdir"
+	cp -r "$srcdir"/payload/. "$pkgdir"/
+}
+sha512sums="
+1a518e98d8867c2b896262f4eb791d956349cfa4a60a9b608bbab969a208216bd9dcaa062b7313c8b34262657fb33c5cd7e2ce1f61f7fa3ac92ade62a912dfc9  payload.tar
+"

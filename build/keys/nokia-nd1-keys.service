@@ -1,0 +1,10 @@
+[Unit]
+Description=Nokia 5 navigation keys (Goodix sensor)
+
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/lib/nokia-nd1-keys/gfkeys.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

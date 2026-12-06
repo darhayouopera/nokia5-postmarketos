@@ -1,0 +1,2 @@
+cd /mnt/c/Users/Darhanelo/Desktop/Nokia5/build; python3 keymap.py
+mount -o ro,loop,noload /mnt/d/Nokia5-backup-20261204/system.img /mnt/stocksys && { cd /mnt/stocksys; ls; K=$(find . -type d -name keylayout | head -1); echo "$K"; ls $K; for f in $K/gpio-keys.kl $K/*goodix* $K/gf* $K/NVT* $K/ft5*; do [ -f "$f" ] && { echo "== $f"; grep -v '^#' "$f"; }; done; grep -E "mainkeys|navbar|fingerprint" build.prop system/build.prop 2>/dev/null; cd /; umount /mnt/stocksys; }

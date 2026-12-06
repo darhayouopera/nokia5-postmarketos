@@ -1,0 +1,8 @@
+#!/bin/sh
+# Megapixels on the Nokia 5: the rear sensor's colour order depends on its flip switches, which other
+# camera programs change; put them back to what the configuration expects, then start the app.
+for p in /sys/class/video4linux/v4l-subdev*/name; do
+	grep -q imx258 "$p" && v4l2-ctl -d "/dev/$(basename "$(dirname "$p")")" -c horizontal_flip=1,vertical_flip=1
+done
+export PATH="$PATH:/usr/sbin"
+exec /usr/bin/megapixels "$@"

@@ -1,0 +1,24 @@
+#!/usr/bin/python3 -I
+"""Set or remove the lock screen PIN (separate from the password).  sudo nd1-pin [remove|status]"""
+import getpass, hashlib, os, sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, '/usr/lib/nd1-pin')
+import pinstore
+
+if os.geteuid():
+    sys.exit('Запустите так: sudo nd1-pin')
+cmd = sys.argv[1] if len(sys.argv) > 1 else 'set'
+if cmd == 'status':
+    print('PIN задан' if os.path.exists(pinstore.HASH) else 'PIN не задан', '| неверных попыток:', pinstore.failures(), 'из', pinstore.LIMIT)
+elif cmd == 'remove':
+    pinstore.remove(); print('PIN удалён. Пароль работает как раньше.')
+elif cmd == 'set':
+    print('PIN только для экрана блокировки: %d-%d цифр. При вводе ничего не видно.' % (pinstore.MIN, pinstore.MAX))
+    a = getpass.getpass('Новый PIN: ')
+    if not pinstore.looks_like_pin(a):
+        sys.exit('Нужно %d-%d цифр, без других символов. Ничего не изменено.' % (pinstore.MIN, pinstore.MAX))
+    if getpass.getpass('Ещё раз: ') != a:
+        sys.exit('Не совпало. Ничего не изменено.')
+    pinstore.save(a); print('Готово. Заблокируйте телефон и проверьте PIN.')
+else:
+    sys.exit(__doc__)

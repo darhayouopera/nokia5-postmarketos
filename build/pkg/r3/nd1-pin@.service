@@ -1,0 +1,7 @@
+[Unit]
+Description=Nokia 5 lock screen PIN check
+
+[Service]
+ExecStart=/usr/libexec/nd1-pin-server
+StandardInput=socket
+StandardError=journal

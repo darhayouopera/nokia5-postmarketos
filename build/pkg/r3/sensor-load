@@ -1,0 +1,13 @@
+#!/bin/sh
+# Load the spi-gpio overlay for the sensor. If an earlier attempt never completed (the phone reset
+# while loading), do not try again: this prevents a reboot loop.
+G=/var/lib/nd1-finger/module-load
+lsmod | grep -q '^nd1_spigpio ' && exit 0
+if [ -e $G ]; then echo "an earlier sensor bus load did not complete; delete $G to retry"; exit 1; fi
+mkdir -p -m 700 /var/lib/nd1-finger
+: > $G; sync
+modprobe spidev bufsiz=65536
+modprobe nd1_spigpio; rc=$?
+sleep 2
+rm -f $G; sync
+[ $rc = 0 ] && ls /dev/spidev* >/dev/null 2>&1

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Add the two cameras (runtime overlay, applied at every boot).  If an earlier attempt never finished
+# (the phone reset or hung while loading), do not try again: this prevents a reboot loop.
+G=/var/lib/nd1-camera/loading
+lsmod | grep -q '^nd1_camov ' && exit 0
+if [ -e $G ]; then echo "an earlier camera load did not complete; delete $G to retry"; exit 1; fi
+mkdir -p /var/lib/nd1-camera
+: > $G; sync
+for m in videodev mc v4l2-async v4l2-fwnode regmap-i2c; do modprobe $m; done
+modprobe nd1_s5k4h8 && modprobe nd1_imx258 && modprobe nd1_camov; rc=$?
+sleep 10
+rm -f $G; sync
+[ $rc = 0 ]

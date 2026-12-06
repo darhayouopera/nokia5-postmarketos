@@ -1,0 +1,8 @@
+#!/bin/sh
+# The sensor keeps nothing across suspend. The full service notices the resume by itself;
+# the keys-only fallback has to be restarted.
+[ -e /run/nd1-finger/keep ] && exit 0
+case "$1" in
+pre) systemctl stop nokia-nd1-keys.service ;;
+post) systemctl start --no-block nokia-nd1-keys.service ;;
+esac

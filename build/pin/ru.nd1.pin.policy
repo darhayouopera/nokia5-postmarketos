@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <action id="ru.nd1.pin.set">
+    <description>Change the lock screen PIN</description>
+    <description xml:lang="ru">Изменение PIN экрана блокировки</description>
+    <message>Enter your password to change the lock screen PIN</message>
+    <message xml:lang="ru">Введите пароль, чтобы изменить PIN экрана блокировки</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_self</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/nd1-pin-set</annotate>
+  </action>
+</policyconfig>

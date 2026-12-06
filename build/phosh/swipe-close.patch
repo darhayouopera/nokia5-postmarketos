@@ -1,0 +1,106 @@
+diff --git a/src/settings.c b/src/settings.c
+index 797b67f..c2a2a87 100644
+--- a/src/settings.c
++++ b/src/settings.c
+@@ -52,6 +52,8 @@ typedef struct _PhoshSettings {
+ 
+   gboolean   on_lockscreen;
+   gint       drag_handle_offset;
++  GtkGesture *close_swipe;
++  gboolean    close_swipe_claimed;
+   guint      debounce_handle;
+ 
+   GtkBox    *box;
+@@ -350,6 +352,75 @@ setup_torch (PhoshSettings *self)
+ }
+ 
+ 
++#define CLOSE_SWIPE_CLAIM     8  /* px before the gesture takes over */
++#define CLOSE_SWIPE_DISTANCE 60  /* px upwards needed to close */
++
++static void
++on_close_swipe_begin (PhoshSettings *self, double x, double y, GtkGesture *gesture)
++{
++  GtkAdjustment *adj;
++  int qs_y = 0;
++
++  self->close_swipe_claimed = FALSE;
++
++  /* Only below the quick settings: sliders and status pages keep their own gestures */
++  if (!gtk_widget_translate_coordinates (self->quick_settings, GTK_WIDGET (self),
++                                         0, 0, NULL, &qs_y) ||
++      y < qs_y + gtk_widget_get_allocated_height (self->quick_settings)) {
++    gtk_gesture_set_state (gesture, GTK_EVENT_SEQUENCE_DENIED);
++    return;
++  }
++
++  /* As long as there is something left to scroll, scrolling wins */
++  adj = gtk_scrolled_window_get_vadjustment (GTK_SCROLLED_WINDOW (self->scrolled_window));
++  if (gtk_adjustment_get_value (adj) <
++      gtk_adjustment_get_upper (adj) - gtk_adjustment_get_page_size (adj) - 1.0)
++    gtk_gesture_set_state (gesture, GTK_EVENT_SEQUENCE_DENIED);
++}
++
++
++static void
++on_close_swipe_update (PhoshSettings *self, double dx, double dy, GtkGesture *gesture)
++{
++  if (self->close_swipe_claimed || MAX (ABS (dx), ABS (dy)) < CLOSE_SWIPE_CLAIM)
++    return;
++
++  if (dy < 0 && -dy > 1.5 * ABS (dx)) {
++    self->close_swipe_claimed = TRUE;
++    gtk_gesture_set_state (gesture, GTK_EVENT_SEQUENCE_CLAIMED);
++  } else {
++    gtk_gesture_set_state (gesture, GTK_EVENT_SEQUENCE_DENIED);
++  }
++}
++
++
++static void
++on_close_swipe_end (PhoshSettings *self, double dx, double dy, GtkGesture *gesture)
++{
++  if (!self->close_swipe_claimed)
++    return;
++
++  self->close_swipe_claimed = FALSE;
++  if (dy <= -CLOSE_SWIPE_DISTANCE)
++    g_signal_emit (self, signals[SETTING_DONE], 0);
++}
++
++
++static void
++setup_close_swipe (PhoshSettings *self)
++{
++  self->close_swipe = gtk_gesture_drag_new (GTK_WIDGET (self));
++  gtk_event_controller_set_propagation_phase (GTK_EVENT_CONTROLLER (self->close_swipe),
++                                              GTK_PHASE_CAPTURE);
++  g_signal_connect_swapped (self->close_swipe, "drag-begin",
++                            G_CALLBACK (on_close_swipe_begin), self);
++  g_signal_connect_swapped (self->close_swipe, "drag-update",
++                            G_CALLBACK (on_close_swipe_update), self);
++  g_signal_connect_swapped (self->close_swipe, "drag-end",
++                            G_CALLBACK (on_close_swipe_end), self);
++}
++
++
+ static void
+ phosh_settings_constructed (GObject *object)
+ {
+@@ -359,6 +430,7 @@ phosh_settings_constructed (GObject *object)
+   G_OBJECT_CLASS (phosh_settings_parent_class)->constructed (object);
+ 
+   setup_torch (self);
++  setup_close_swipe (self);
+ 
+   manager = phosh_notify_manager_get_default ();
+   gtk_list_box_bind_model (GTK_LIST_BOX (self->list_notifications),
+@@ -387,6 +459,8 @@ phosh_settings_dispose (GObject *object)
+ {
+   PhoshSettings *self = PHOSH_SETTINGS (object);
+ 
++  g_clear_object (&self->close_swipe);
++
+   g_clear_object (&self->torch_manager);
+ 
+   G_OBJECT_CLASS (phosh_settings_parent_class)->dispose (object);

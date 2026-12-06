@@ -1,0 +1,5 @@
+#!/bin/sh
+depmod -a 7.1.3-msm89x7
+dconf update 2>/dev/null
+mkinitfs || echo "nokia-nd1-support: mkinitfs failed, do not reboot before fixing it" >&2
+exit 0

@@ -1,0 +1,14 @@
+/dts-v1/;
+/plugin/;
+/* applied before the cameras: a handle on pm8937 l22 (phandle 0xba) so that it can be retuned to 2.8 V */
+/ {
+	fragment@0 {
+		target-path = "/";
+		__overlay__ {
+			nd1-l22-guard {
+				compatible = "nd1,l22-guard";
+				vana-supply = <0xba>;
+			};
+		};
+	};
+};

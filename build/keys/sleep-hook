@@ -1,0 +1,6 @@
+#!/bin/sh
+# The sensor keeps nothing across suspend: stop the key service and load it again on wake.
+case "$1" in
+pre) systemctl stop nokia-nd1-keys.service ;;
+post) systemctl start --no-block nokia-nd1-keys.service ;;
+esac

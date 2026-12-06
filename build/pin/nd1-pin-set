@@ -1,0 +1,15 @@
+#!/usr/bin/python3 -I
+"""Run through pkexec by GNOME Settings (asks for the password).  nd1-pin-set set (PIN on stdin) | remove"""
+import os, sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, '/usr/lib/nd1-pin')
+import pinstore
+if os.geteuid() or sys.argv[1:] not in (['set'], ['remove']):
+    sys.exit(2)
+if sys.argv[1] == 'remove':
+    pinstore.remove()
+else:
+    pin = sys.stdin.readline(64).rstrip('\n')
+    if not pinstore.looks_like_pin(pin):
+        sys.exit(2)
+    pinstore.save(pin)

@@ -1,0 +1,12 @@
+#!/usr/bin/python3 -I
+"""Called by pam_exec for the lock screen: asks the root checker whether the typed secret is the PIN."""
+import socket, sys
+secret = sys.stdin.buffer.read(256).split(b'\0')[0].rstrip(b'\n')
+if not (4 <= len(secret) <= 12 and secret.isdigit()):
+    sys.exit(1)                                    # a password: leave it to the normal check
+try:
+    s = socket.socket(socket.AF_UNIX); s.settimeout(5); s.connect('/run/nd1-pin.sock')
+    s.sendall(secret + b'\n')
+    sys.exit(0 if s.recv(2) == b'OK' else 1)
+except OSError:
+    sys.exit(1)

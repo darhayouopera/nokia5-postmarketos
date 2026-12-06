@@ -1,0 +1,25 @@
+/dts-v1/;
+/plugin/;
+/* Runtime overlay: kernel bit-banged SPI (spi-gpio) on the Goodix pins. 0x3f is the live tree's pinctrl. */
+/ {
+	fragment@0 {
+		target-path = "/";
+		__overlay__ {
+			nd1-spi-gpio {
+				compatible = "spi-gpio";
+				sck-gpios = <0x3f 88 0>;
+				mosi-gpios = <0x3f 85 0>;
+				miso-gpios = <0x3f 86 0>;
+				cs-gpios = <0x3f 87 1>;
+				num-chipselects = <1>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				sensor@0 {
+					compatible = "rohm,dh2228fv";	/* binds spidev */
+					reg = <0>;
+					spi-max-frequency = <4000000>;
+				};
+			};
+		};
+	};
+};

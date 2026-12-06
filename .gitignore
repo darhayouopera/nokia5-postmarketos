@@ -1,0 +1,10 @@
+*.ko
+*.img
+*.bin
+*.npz
+*.gz
+*.pyc
+__pycache__/
+*.log
+*.jpg
+*.png
